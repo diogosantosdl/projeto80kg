@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Projeto 80kg">
+<title>Projeto 80kg</title>
+<style>
+  :root {
+    --bg: #0d0d14;
+    --bg2: #13131f;
+    --bg3: #1a1a2a;
+    --card: #1e1e30;
+    --card2: #252538;
+    --accent: #6c63ff;
+    --accent2: #9d97ff;
+    --green: #22c55e;
+    --green2: #16a34a;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --blue: #3b82f6;
+    --text: #f0f0ff;
+    --text2: #a0a0c0;
+    --text3: #606080;
+    --border: #2a2a40;
+    --safe-top: env(safe-area-inset-top, 44px);
+    --safe-bot: env(safe-area-inset-bottom, 34px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  #app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* ─── SCROLLABLE CONTENT ─── */
+  #content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-top: calc(var(--safe-top) + 12px);
+    padding-bottom: calc(var(--safe-bot) + 80px);
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+  }
+
+  /* ─── BOTTOM NAV ─── */
+  #nav {
+    position: fixed;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    background: rgba(19,19,31,0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding-bottom: var(--safe-bot);
+    z-index: 100;
+  }
+
+  .nav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 10px 4px 6px;
+    border: none;
+    background: none;
+    color: var(--text3);
+    font-size: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .nav-btn.active { color: var(--accent2); }
+  .nav-btn svg { width: 22px; height: 22px; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    margin: 0 16px 12px;
+    border: 1px solid var(--border);
+  }
+
+  .card-sm {
+    background: var(--card2);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+
+  h1 { font-size: 28px; font-weight: 700; }
+  h2 { font-size: 18px; font-weight: 700; }
+  h3 { font-size: 15px; font-weight: 600; }
+
+  .label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-bar {
+    height: 8px;
+    background: var(--bg3);
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.5s ease;
+  }
+
+  /* ─── BADGE ─── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
+  .badge-purple { background: rgba(108,99,255,0.15); color: var(--accent2); }
+  .badge-yellow { background: rgba(245,158,11,0.15); color: var(--yellow); }
+  .badge-blue { background: rgba(59,130,246,0.15); color: var(--blue); }
+  .badge-red { background: rgba(239,68,68,0.15); color: var(--red); }
+
+  /* ─── HABIT CHECK ─── */
+  .habit-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .habit-row:last-child { border-bottom: none; }
+  .habit-check {
+    width: 26px; height: 26px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .habit-check.done {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  /* ─── EXERCISE ROW ─── */
+  .ex-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .ex-row:last-child { border-bottom: none; }
+  .ex-num {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    color: var(--accent2);
+    flex-shrink: 0;
+  }
+  .ex-row.done .ex-num {
+    background: rgba(34,197,94,0.15);
+    color: var(--green);
+  }
+  .ex-row.done .ex-name { text-decoration: line-through; color: var(--text3); }
+
+  /* ─── MEAL CARD ─── */
+  .meal-card {
+    background: var(--card2);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+  .meal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .meal-items {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .meal-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  /* ─── FORM ELEMENTS ─── */
+  .form-group {
+    margin-bottom: 16px;
+  }
+  .form-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+    display: block;
+  }
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-size: 16px;
+    font-family: inherit;
+    outline: none;
+    -webkit-appearance: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+  }
+  textarea { resize: none; min-height: 80px; line-height: 1.5; }
+
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    color: white;
+  }
+  .btn-green {
+    background: linear-gradient(135deg, var(--green), #15803d);
+    color: white;
+  }
+  .btn-ghost {
+    background: var(--card2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+
+  /* ─── TASK ─── */
+  .task-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .task-row:last-child { border-bottom: none; }
+  .task-check {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .task-check.done { background: var(--green); border-color: var(--green); }
+  .task-text { font-size: 15px; line-height: 1.4; flex: 1; }
+  .task-text.done { text-decoration: line-through; color: var(--text3); }
+  .task-del {
+    padding: 4px;
+    cursor: pointer;
+    color: var(--text3);
+    flex-shrink: 0;
+  }
+
+  /* ─── NOTE ─── */
+  .note-card {
+    background: var(--card2);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .note-text { font-size: 15px; line-height: 1.6; color: var(--text); white-space: pre-wrap; }
+  .note-date { font-size: 11px; color: var(--text3); margin-top: 8px; }
+  .note-del {
+    position: absolute;
+    top: 10px; right: 10px;
+    padding: 4px;
+    cursor: pointer;
+    color: var(--text3);
+  }
+
+  /* ─── WEIGHT DISPLAY ─── */
+  .weight-big {
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, var(--accent2), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ─── STAT GRID ─── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 0 16px 12px;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px;
+    border: 1px solid var(--border);
+  }
+  .stat-value {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .stat-label { font-size: 11px; color: var(--text3); font-weight: 500; }
+
+  /* ─── WEEK DAYS ─── */
+  .week-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 0 16px 12px;
+    scrollbar-width: none;
+  }
+  .week-row::-webkit-scrollbar { display: none; }
+  .day-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 46px;
+    padding: 10px 6px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text3);
+    flex-shrink: 0;
+  }
+  .day-pill.today {
+    background: linear-gradient(135deg, var(--accent), #7c3aed);
+    border-color: var(--accent);
+    color: white;
+  }
+  .day-pill.workout { border-color: var(--green2); }
+  .day-pill .day-icon { font-size: 18px; }
+
+  /* ─── TABS (inside page) ─── */
+  .tab-row {
+    display: flex;
+    gap: 8px;
+    margin: 0 16px 16px;
+    background: var(--bg3);
+    border-radius: 12px;
+    padding: 4px;
+  }
+  .tab-item {
+    flex: 1;
+    padding: 8px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 9px;
+    cursor: pointer;
+    color: var(--text3);
+    border: none;
+    background: none;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .tab-item.active {
+    background: var(--card2);
+    color: var(--text);
+  }
+
+  /* ─── SECTION HEADER ─── */
+  .section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 16px 16px 10px;
+  }
+  .section-action {
+    font-size: 13px;
+    color: var(--accent2);
+    cursor: pointer;
+    font-weight: 600;
+    background: none;
+    border: none;
+    font-family: inherit;
+  }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 0;
+  }
+
+  /* ─── CHECK-IN HISTORY ─── */
+  .history-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .history-row:last-child { border-bottom: none; }
+
+  /* ─── WATER TRACKER ─── */
+  .water-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .water-drop {
+    flex: 1;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--bg3);
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .water-drop.filled {
+    background: rgba(59,130,246,0.2);
+    border-color: var(--blue);
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .screen { animation: fadeIn 0.2s ease; }
+
+  /* ─── WEIGHT CHART ─── */
+  .chart-area {
+    height: 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ─── INPUT ADDON ─── */
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+  .input-row input { flex: 1; }
+  .input-add {
+    padding: 12px 16px;
+    background: var(--accent);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  #content::-webkit-scrollbar { display: none; }
+
+  /* ─── EMPTY STATE ─── */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text3);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty p { font-size: 14px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="content"></div>
+  <nav id="nav">
+    <button class="nav-btn active" onclick="navigate('home')" id="nb-home">
+      <svg fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      Início
+    </button>
+    <button class="nav-btn" onclick="navigate('treino')" id="nb-treino">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6.5 6.5h11M6.5 17.5h11M4 10.5h16M4 13.5h16" stroke-linecap="round"/></svg>
+      Treino
+    </button>
+    <button class="nav-btn" onclick="navigate('dieta')" id="nb-dieta">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z" stroke-linecap="round"/><circle cx="12" cy="9" r="2.5"/></svg>
+      Dieta
+    </button>
+    <button class="nav-btn" onclick="navigate('checkin')" id="nb-checkin">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round"/></svg>
+      Check-in
+    </button>
+    <button class="nav-btn" onclick="navigate('notas')" id="nb-notas">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke-linecap="round"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke-linecap="round"/></svg>
+      Notas
+    </button>
+  </nav>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+//  DATA & STATE
+// ════════════════════════════════════════════
+const KEY = 'p80kg_v2';
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || defaultState(); }
+  catch(e) { return defaultState(); }
+}
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+
+function defaultState() {
+  return {
+    tab: 'home',
+    checkins: [],       // {date, weight, sleep, water, workoutDone, meals, obs}
+    notes: [],          // {id, text, created}
+    tasks: [],          // {id, text, done, created}
+    habits: {},         // {dateStr: {creatina, whey, agua3L, proteina}}
+    exercises: {},      // {dateStr: [true/false, ...]}
+    expandedMeals: []
+  };
+}
+
+let state = load();
+
+// Current tab sub-state (not persisted)
+let currentTab = 'home';
+let notesTab = 'notas';
+let checkinSubTab = 'form';
+
+// ════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function dayOfWeek() { return new Date().getDay(); } // 0=Sun
+
+function formatDate(str) {
+  const [y,m,d] = str.split('-');
+  const names = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  return `${d} ${names[parseInt(m)-1]}`;
+}
+
+function weekDayName(d) {
+  return ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][d];
+}
+
+function todayCheckin() {
+  return state.checkins.find(c => c.date === today()) || null;
+}
+
+function latestWeight() {
+  if (!state.checkins.length) return null;
+  const sorted = [...state.checkins].sort((a,b) => b.date.localeCompare(a.date));
+  return sorted.find(c => c.weight)?.weight || null;
+}
+
+function todayHabits() {
+  if (!state.habits[today()]) state.habits[today()] = {};
+  return state.habits[today()];
+}
+
+function todayExercises() {
+  if (!state.exercises[today()]) state.exercises[today()] = {};
+  return state.exercises[today()];
+}
+
+// ════════════════════════════════════════════
+//  SCHEDULE DATA
+// ════════════════════════════════════════════
+const SCHEDULE = {
+  0: { type: 'rest',     label: 'Descanso',     icon: '😴', badge: 'badge-purple', color: '#6c63ff' },
+  1: { type: 'football', label: 'Futebol',       icon: '⚽', badge: 'badge-green',  color: '#22c55e' },
+  2: { type: 'boxing',   label: 'Boxe',          icon: '🥊', badge: 'badge-red',    color: '#ef4444' },
+  3: { type: 'boxing',   label: 'Boxe',          icon: '🥊', badge: 'badge-red',    color: '#ef4444' },
+  4: { type: 'gym',      label: 'PUSH 💪',       icon: '🏋️', badge: 'badge-blue',   color: '#3b82f6' },
+  5: { type: 'gym',      label: 'PULL 🔙',       icon: '🏋️', badge: 'badge-yellow', color: '#f59e0b' },
+  6: { type: 'gym',      label: 'PERNAS 🦵',     icon: '🏋️', badge: 'badge-green',  color: '#22c55e' },
+};
+
+const WORKOUTS = {
+  4: {
+    name: 'PUSH — Peito, Ombro, Tríceps',
+    color: '#3b82f6',
+    exercises: [
+      { name: 'Supino Reto',          sets: '4', reps: '8–12' },
+      { name: 'Supino Inclinado',     sets: '4', reps: '8–12' },
+      { name: 'Crucifixo Máquina',    sets: '3', reps: '12'   },
+      { name: 'Desenvolvimento',      sets: '4', reps: '10'   },
+      { name: 'Elevação Lateral',     sets: '4', reps: '12'   },
+      { name: 'Tríceps Corda',        sets: '3', reps: '12'   },
+      { name: 'Tríceps Francês',      sets: '3', reps: '12'   },
+    ]
+  },
+  5: {
+    name: 'PULL — Costas e Bíceps',
+    color: '#f59e0b',
+    exercises: [
+      { name: 'Puxada Frontal',       sets: '4', reps: '10'   },
+      { name: 'Remada Baixa',         sets: '4', reps: '10'   },
+      { name: 'Remada Articulada',    sets: '3', reps: '10'   },
+      { name: 'Pulldown',             sets: '3', reps: '12'   },
+      { name: 'Rosca Direta',         sets: '4', reps: '10'   },
+      { name: 'Rosca Martelo',        sets: '3', reps: '12'   },
+      { name: 'Encolhimento',         sets: '3', reps: '15'   },
+    ]
+  },
+  6: {
+    name: 'PERNAS + Abdômen',
+    color: '#22c55e',
+    exercises: [
+      { name: 'Agachamento',          sets: '4', reps: '8–10' },
+      { name: 'Leg Press',            sets: '4', reps: '12'   },
+      { name: 'Stiff',                sets: '4', reps: '10'   },
+      { name: 'Flexora',              sets: '3', reps: '12'   },
+      { name: 'Extensora',            sets: '3', reps: '12'   },
+      { name: 'Panturrilha',          sets: '5', reps: '15'   },
+      { name: 'Abdômen',              sets: '4', reps: 'séries'},
+    ]
+  }
+};
+
+const MEALS = [
+  { time: '06:00', name: 'Café da Manhã',   kcal: 700,  icon: '🌅',
+    items: ['4 ovos mexidos', '4 fatias de pão integral', '1 banana', 'Café'] },
+  { time: '10:00', name: 'Lanche Manhã',    kcal: 500,  icon: '🥪',
+    items: ['2 sanduíches (pão integral + frango/peito de peru)', '1 iogurte proteico'] },
+  { time: '13:50', name: 'Almoço',          kcal: 800,  icon: '🍽️',
+    items: ['200g de arroz', 'Feijão', '200g de frango ou carne', 'Salada', '1 fruta'] },
+  { time: '17:30', name: 'Lanche Tarde',    kcal: 400,  icon: '🍌',
+    items: ['1 banana', '1 scoop de whey', '50g de aveia'] },
+  { time: 'Pré-treino', name: 'Pré-Treino', kcal: 150, icon: '⚡',
+    items: ['1 banana', 'Mel ou pão com geleia'] },
+  { time: '20:00', name: 'Jantar',          kcal: 800,  icon: '🌙',
+    items: ['250g arroz', '200g carne ou frango', 'Feijão', 'Legumes'] },
+  { time: 'Dormir', name: 'Ceia',           kcal: 200,  icon: '🛌',
+    items: ['3 ovos cozidos  OU  iogurte grego  OU  250ml de leite'] },
+];
+
+const SUPP = [
+  { key: 'creatina', icon: '💊', name: 'Creatina', dose: '5g' },
+  { key: 'whey',     icon: '🥛', name: 'Whey',     dose: '1 scoop' },
+  { key: 'agua3L',   icon: '💧', name: 'Água 3L',  dose: '3 litros' },
+  { key: 'proteina', icon: '🥩', name: '150g proteína', dose: 'meta diária' },
+];
+
+// ════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════
+function navigate(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('nb-'+tab)?.classList.add('active');
+  render();
+  document.getElementById('content').scrollTo(0, 0);
+}
+
+// ════════════════════════════════════════════
+//  RENDER ROUTER
+// ════════════════════════════════════════════
+function render() {
+  const c = document.getElementById('content');
+  switch(currentTab) {
+    case 'home':    c.innerHTML = renderHome();    break;
+    case 'treino':  c.innerHTML = renderTreino();  break;
+    case 'dieta':   c.innerHTML = renderDieta();   break;
+    case 'checkin': c.innerHTML = renderCheckin(); break;
+    case 'notas':   c.innerHTML = renderNotas();   break;
+  }
+}
+
+// ════════════════════════════════════════════
+//  HOME
+// ════════════════════════════════════════════
+function renderHome() {
+  const dow = dayOfWeek();
+  const sched = SCHEDULE[dow];
+  const weight = latestWeight();
+  const habits = todayHabits();
+  const goal = 80, start = 73;
+  const current = weight || start;
+  const pct = Math.min(100, Math.max(0, ((current - start) / (goal - start)) * 100));
+
+  const now = new Date();
+  const hour = now.getHours();
+  const greet = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
+
+  const dayNames = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const monthNames = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+  // Week strip
+  let weekHTML = '<div class="week-row">';
+  for (let i = 0; i < 7; i++) {
+    const s = SCHEDULE[i];
+    const isToday = i === dow;
+    weekHTML += `<div class="day-pill ${isToday ? 'today' : (s.type !== 'rest' ? 'workout' : '')}">
+      <span class="day-icon">${s.icon}</span>
+      <span>${weekDayName(i)}</span>
+    </div>`;
+  }
+  weekHTML += '</div>';
+
+  // Habits
+  let habHTML = '';
+  SUPP.forEach(s => {
+    const done = habits[s.key];
+    habHTML += `<div class="habit-row" onclick="toggleHabit('${s.key}')">
+      <div class="habit-check ${done ? 'done' : ''}">
+        ${done ? '<svg width="14" height="14" fill="white" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>' : ''}
+      </div>
+      <div style="flex:1">
+        <div style="font-size:15px;font-weight:600">${s.icon} ${s.name}</div>
+        <div style="font-size:12px;color:var(--text3)">${s.dose}</div>
+      </div>
+      ${done ? '<span class="badge badge-green">✓ feito</span>' : ''}
+    </div>`;
+  });
+
+  // Pending tasks
+  const pendingTasks = state.tasks.filter(t => !t.done).slice(0, 3);
+  let taskHTML = '';
+  if (pendingTasks.length) {
+    pendingTasks.forEach(t => {
+      taskHTML += `<div class="task-row">
+        <div class="task-check" onclick="toggleTask('${t.id}')"></div>
+        <span class="task-text" style="font-size:14px">${escHtml(t.text)}</span>
+      </div>`;
+    });
+  } else {
+    taskHTML = '<div style="text-align:center;padding:16px;color:var(--text3);font-size:14px">Nenhuma tarefa pendente 🎉</div>';
+  }
+
+  const checkinDone = !!todayCheckin();
+
+  return `<div class="screen">
+    <div style="padding:0 16px;margin-bottom:16px">
+      <div style="font-size:13px;color:var(--text3);margin-bottom:4px">${greet}, Diogo 👋</div>
+      <h1>${dayNames[dow]}, ${now.getDate()} de ${monthNames[now.getMonth()]}</h1>
+    </div>
+
+    <!-- Today's activity -->
+    <div class="card" style="background:linear-gradient(135deg,${sched.color}22,${sched.color}11);border-color:${sched.color}44">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-size:36px">${sched.icon}</span>
+        <div>
+          <div style="font-size:12px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:1px">Hoje</div>
+          <div style="font-size:22px;font-weight:800">${sched.label}</div>
+        </div>
+        <div style="margin-left:auto">
+          <span class="badge ${sched.badge}">${sched.type === 'rest' ? 'descanse' : 'treinar!'}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Week strip -->
+    ${weekHTML}
+
+    <!-- Weight progress -->
+    <div class="card">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:4px">
+        <div>
+          <div class="label">Peso atual</div>
+          <div class="weight-big">${weight ? weight + 'kg' : '—'}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:12px;color:var(--text3)">Meta</div>
+          <div style="font-size:28px;font-weight:800;color:var(--text2)">80kg</div>
+        </div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${pct}%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:4px">
+        <span style="font-size:12px;color:var(--text3)">73kg</span>
+        <span style="font-size:12px;color:var(--accent2);font-weight:600">${pct.toFixed(0)}% do caminho</span>
+        <span style="font-size:12px;color:var(--text3)">80kg</span>
+      </div>
+      ${!checkinDone ? `<button class="btn btn-primary" style="margin-top:14px" onclick="navigate('checkin')">📊 Fazer check-in de hoje</button>` : `<div style="margin-top:12px;text-align:center;font-size:13px;color:var(--green)">✓ Check-in de hoje concluído</div>`}
+    </div>
+
+    <!-- Habits -->
+    <div class="section"><h2>Hábitos de Hoje</h2></div>
+    <div class="card" style="padding:8px 16px">
+      ${habHTML}
+    </div>
+
+    <!-- Tarefas -->
+    <div class="section">
+      <h2>Tarefas</h2>
+      <button class="section-action" onclick="navigate('notas')">Ver tudo →</button>
+    </div>
+    <div class="card" style="padding:8px 16px">
+      ${taskHTML}
+    </div>
+
+    <div style="height:8px"></div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════
+//  TREINO
+// ════════════════════════════════════════════
+function renderTreino() {
+  const dow = dayOfWeek();
+  const workout = WORKOUTS[dow];
+  const exState = todayExercises();
+
+  let workoutHTML = '';
+  if (workout) {
+    const exes = workout.exercises;
+    const done = exes.filter((_, i) => exState[i]).length;
+    const pct = Math.round((done / exes.length) * 100);
+
+    let exRows = '';
+    exes.forEach((ex, i) => {
+      const isDone = !!exState[i];
+      exRows += `<div class="ex-row ${isDone ? 'done' : ''}" onclick="toggleExercise(${i})">
+        <div class="ex-num">${isDone ? '✓' : i+1}</div>
+        <div style="flex:1">
+          <div class="ex-name" style="font-size:15px;font-weight:600">${ex.name}</div>
+          <div style="font-size:12px;color:var(--text3)">${ex.sets} séries × ${ex.reps} reps</div>
+        </div>
+        ${isDone ? '<svg width="16" height="16" fill="var(--green)" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>' : ''}
+      </div>`;
+    });
+
+    workoutHTML = `<div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div>
+          <div class="label">Treino de hoje</div>
+          <h2 style="color:${workout.color}">${workout.name}</h2>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:24px;font-weight:800">${done}/${exes.length}</div>
+          <div style="font-size:11px;color:var(--text3)">exercícios</div>
+        </div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,${workout.color},${workout.color}99)"></div>
+      </div>
+      <div style="margin-top:16px">
+        ${exRows}
+      </div>
+      ${done === exes.length ? '<div style="text-align:center;padding:12px;font-size:15px;color:var(--green);font-weight:700">🎉 Treino concluído! Ótimo trabalho!</div>' : ''}
+    </div>`;
+  } else {
+    const sched = SCHEDULE[dow];
+    if (sched.type === 'rest') {
+      workoutHTML = `<div class="card" style="text-align:center;padding:32px">
+        <div style="font-size:48px">😴</div>
+        <h2 style="margin-top:12px">Dia de descanso</h2>
+        <p style="color:var(--text3);margin-top:8px;font-size:14px">Recuperação é parte do treino.<br>Foco na alimentação e no sono!</p>
+      </div>`;
+    } else {
+      workoutHTML = `<div class="card" style="text-align:center;padding:32px">
+        <div style="font-size:48px">${sched.icon}</div>
+        <h2 style="margin-top:12px">${sched.label}</h2>
+        <p style="color:var(--text3);margin-top:8px;font-size:14px">Hoje é dia de esporte.<br>Bora!</p>
+      </div>`;
+    }
+  }
+
+  // Full week
+  let weekHTML = '';
+  Object.entries(SCHEDULE).forEach(([d, s]) => {
+    const isToday = parseInt(d) === dow;
+    const w = WORKOUTS[d];
+    weekHTML += `<div class="card-sm" style="${isToday ? 'border:1px solid var(--accent);background:var(--card)' : ''}">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">${s.icon}</span>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:600">${['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][d]}</div>
+          <div style="font-size:12px;color:var(--text3)">${w ? w.name : s.label}</div>
+        </div>
+        ${isToday ? '<span class="badge badge-purple">hoje</span>' : ''}
+      </div>
+    </div>`;
+  });
+
+  return `<div class="screen">
+    <div class="section" style="margin-top:0"><h1>Treino</h1></div>
+    ${workoutHTML}
+    <div class="section"><h2>Semana Completa</h2></div>
+    <div style="padding:0 16px 16px">${weekHTML}</div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════
+//  DIETA
+// ════════════════════════════════════════════
+function renderDieta() {
+  let mealsHTML = '';
+  MEALS.forEach((meal, i) => {
+    const isExp = state.expandedMeals.includes(i);
+    mealsHTML += `<div class="meal-card" onclick="toggleMeal(${i})">
+      <div class="meal-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:24px">${meal.icon}</span>
+          <div>
+            <div style="font-size:15px;font-weight:700">${meal.name}</div>
+            <div style="font-size:12px;color:var(--text3)">${meal.time} · ~${meal.kcal} kcal</div>
+          </div>
+        </div>
+        <svg width="16" height="16" fill="none" stroke="var(--text3)" stroke-width="2" viewBox="0 0 24 24" style="transform:rotate(${isExp?'180':'0'}deg);transition:.2s">
+          <path d="M6 9l6 6 6-6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      ${isExp ? `<div class="meal-items">
+        ${meal.items.map(it => `<div class="meal-item">
+          <svg width="12" height="12" fill="var(--green)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></svg>
+          ${it}
+        </div>`).join('')}
+      </div>` : ''}
+    </div>`;
+  });
+
+  return `<div class="screen">
+    <div class="section" style="margin-top:0"><h1>Dieta</h1></div>
+
+    <div style="margin:0 16px 16px;padding:12px 14px;background:rgba(34,197,94,0.1);border-radius:14px;border:1px solid rgba(34,197,94,0.3)">
+      <div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:4px">Meta Diária 💪</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <span style="font-size:12px;color:var(--text2)">~3.400 kcal</span>
+        <span style="font-size:12px;color:var(--text2)">150g proteína</span>
+        <span style="font-size:12px;color:var(--text2)">5g creatina</span>
+        <span style="font-size:12px;color:var(--text2)">3L de água</span>
+      </div>
+    </div>
+
+    <div class="section" style="margin-top:0"><h2>Refeições</h2><span style="font-size:12px;color:var(--text3)">Toque para expandir</span></div>
+    <div style="padding:0 16px 8px">${mealsHTML}</div>
+
+    <div class="section"><h2>Shake Ganha-Peso</h2></div>
+    <div class="card" style="background:linear-gradient(135deg,rgba(108,99,255,0.1),rgba(139,92,246,0.05))">
+      <div style="font-size:13px;color:var(--accent2);font-weight:700;margin-bottom:8px">Usar quando difícil comer — ~800 kcal</div>
+      ${['500ml leite integral','2 bananas','80g aveia','1 scoop whey','1 col. pasta de amendoim'].map(i => `<div class="meal-item">
+        <svg width="12" height="12" fill="var(--accent2)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></svg>
+        ${i}
+      </div>`).join('')}
+    </div>
+
+    <div class="section"><h2>Suplementação</h2></div>
+    <div class="card" style="padding:8px 16px">
+      <div class="habit-row" style="cursor:default"><div style="font-size:15px;font-weight:600">💊 Creatina</div><span style="font-size:13px;color:var(--text3)">5g/dia – qualquer horário</span></div>
+      <div class="habit-row" style="cursor:default"><div style="font-size:15px;font-weight:600">🥛 Whey</div><span style="font-size:13px;color:var(--text3)">1 scoop após o treino</span></div>
+    </div>
+
+    <div style="height:8px"></div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════
+//  CHECK-IN
+// ════════════════════════════════════════════
+function renderCheckin() {
+  const existing = todayCheckin();
+
+  let formHTML = `
+    <div class="card">
+      <h2 style="margin-bottom:16px">📊 Check-in — ${formatDate(today())}</h2>
+
+      <div class="form-group">
+        <label class="form-label">⚖️ Peso (kg)</label>
+        <input type="number" id="ci-weight" step="0.1" placeholder="ex: 73.4"
+          value="${existing?.weight || ''}" style="font-size:20px;font-weight:700;text-align:center">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">😴 Sono — Dormiu às / Acordou às</label>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="ci-sleepin" placeholder="00:00" value="${existing?.sleepIn || ''}" style="text-align:center">
+          <input type="text" id="ci-wakeup" placeholder="06:00" value="${existing?.wakeup || ''}" style="text-align:center">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">💧 Água (litros)</label>
+        <div class="water-row">
+          ${[0.5,1,1.5,2,2.5,3,4].map((v,i) => `<div class="water-drop ${(existing?.water || 0) >= v ? 'filled' : ''}" onclick="setWater(${v})" id="wd-${i}">
+            ${v >= 3 ? '💧' : '🫙'}
+          </div>`).join('')}
+        </div>
+        <div style="text-align:center;font-size:13px;color:var(--text3);margin-top:6px" id="water-label">
+          ${existing?.water ? existing.water + 'L bebidos' : 'Toque para marcar'}
+        </div>
+        <input type="hidden" id="ci-water" value="${existing?.water || 0}">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">🏃 Treino realizado?</label>
+        <div style="display:flex;gap:8px">
+          <button class="btn ${existing?.workoutDone === true ? 'btn-green' : 'btn-ghost'}" onclick="setWorkout(true)" id="wb-yes" style="padding:10px">✓ Sim</button>
+          <button class="btn ${existing?.workoutDone === false ? 'btn-primary' : 'btn-ghost'}" onclick="setWorkout(false)" id="wb-no" style="padding:10px;background:${existing?.workoutDone === false ? 'var(--red)' : ''}">✗ Não</button>
+        </div>
+        <input type="hidden" id="ci-workout" value="${existing?.workoutDone ?? ''}">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">🍽️ Refeições / Observações</label>
+        <textarea id="ci-obs" placeholder="Como foi a alimentação hoje? Bateu a proteína? Sentiu fome?..." rows="4">${existing?.obs || ''}</textarea>
+      </div>
+
+      <button class="btn btn-primary" onclick="saveCheckin()">
+        ${existing ? '✓ Atualizar Check-in' : '📊 Salvar Check-in'}
+      </button>
+    </div>`;
+
+  // History
+  const sorted = [...state.checkins].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 14);
+  let histHTML = '';
+  if (sorted.length === 0) {
+    histHTML = '<div class="empty"><div class="empty-icon">📈</div><p>Nenhum check-in ainda.<br>Comece hoje!</p></div>';
+  } else {
+    histHTML = `<div class="card" style="padding:4px 16px">`;
+    sorted.forEach(c => {
+      const trend = '';
+      histHTML += `<div class="history-row">
+        <div>
+          <div style="font-size:14px;font-weight:600">${formatDate(c.date)}</div>
+          <div style="font-size:12px;color:var(--text3)">${c.sleepIn ? c.sleepIn+'–'+c.wakeup : ''} ${c.water ? '· 💧'+c.water+'L' : ''} ${c.workoutDone === true ? '· ✓ treino' : c.workoutDone === false ? '· ✗ sem treino' : ''}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:20px;font-weight:800">${c.weight ? c.weight+'kg' : '—'}</div>
+        </div>
+      </div>`;
+    });
+    histHTML += `</div>`;
+
+    // Mini weight chart
+    const weightData = sorted.filter(c => c.weight).reverse();
+    if (weightData.length > 1) {
+      const vals = weightData.map(c => parseFloat(c.weight));
+      const min = Math.min(...vals) - 0.5;
+      const max = Math.max(80, Math.max(...vals) + 0.5);
+      const range = max - min;
+      const w = 340, h = 80;
+      const pts = vals.map((v, i) => {
+        const x = (i / (vals.length - 1)) * w;
+        const y = h - ((v - min) / range) * h;
+        return `${x},${y}`;
+      }).join(' ');
+
+      histHTML = `<div class="card" style="overflow:hidden">
+        <div class="label">Evolução de Peso</div>
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:80px;overflow:visible">
+          <polyline points="${pts}" fill="none" stroke="url(#lg)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${vals.map((v,i) => {
+            const x = (i / (vals.length-1)) * w;
+            const y = h - ((v-min)/range)*h;
+            return `<circle cx="${x}" cy="${y}" r="3.5" fill="var(--accent)"/>`;
+          }).join('')}
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="var(--accent)"/>
+              <stop offset="100%" stop-color="var(--green)"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div style="display:flex;justify-content:space-between;margin-top:4px">
+          <span style="font-size:11px;color:var(--text3)">${formatDate(weightData[0].date)}</span>
+          <span style="font-size:11px;color:var(--text3)">${formatDate(weightData[weightData.length-1].date)}</span>
+        </div>
+      </div>` + histHTML;
+    }
+  }
+
+  return `<div class="screen">
+    <div class="section" style="margin-top:0"><h1>Check-in</h1></div>
+
+    <div class="tab-row">
+      <button class="tab-item ${checkinSubTab === 'form' ? 'active' : ''}" onclick="setCheckinTab('form')">Hoje</button>
+      <button class="tab-item ${checkinSubTab === 'history' ? 'active' : ''}" onclick="setCheckinTab('history')">Histórico</button>
+    </div>
+
+    ${checkinSubTab === 'form' ? formHTML : histHTML}
+
+    <div style="height:8px"></div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════
+//  NOTAS & TAREFAS
+// ════════════════════════════════════════════
+function renderNotas() {
+  // Tasks
+  const pending = state.tasks.filter(t => !t.done);
+  const done = state.tasks.filter(t => t.done);
+
+  let taskHTML = `<div class="card">
+    <div class="form-group" style="margin-bottom:0">
+      <div class="input-row">
+        <input type="text" id="task-input" placeholder="Nova tarefa..." onkeydown="if(event.key==='Enter')addTask()">
+        <button class="input-add" onclick="addTask()">+</button>
+      </div>
+    </div>
+  </div>`;
+
+  if (pending.length) {
+    taskHTML += `<div class="card" style="padding:4px 16px">`;
+    pending.forEach(t => {
+      taskHTML += `<div class="task-row">
+        <div class="task-check" onclick="toggleTask('${t.id}')"></div>
+        <span class="task-text">${escHtml(t.text)}</span>
+        <div class="task-del" onclick="deleteTask('${t.id}')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/></svg>
+        </div>
+      </div>`;
+    });
+    taskHTML += `</div>`;
+  } else {
+    taskHTML += `<div class="empty"><div class="empty-icon">✅</div><p>Nenhuma tarefa pendente</p></div>`;
+  }
+
+  if (done.length) {
+    taskHTML += `<div class="section"><h3 style="color:var(--text3)">Concluídas</h3></div>
+    <div class="card" style="padding:4px 16px">`;
+    done.slice(0,5).forEach(t => {
+      taskHTML += `<div class="task-row">
+        <div class="task-check done" onclick="toggleTask('${t.id}')">
+          <svg width="10" height="10" fill="white" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+        </div>
+        <span class="task-text done">${escHtml(t.text)}</span>
+        <div class="task-del" onclick="deleteTask('${t.id}')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/></svg>
+        </div>
+      </div>`;
+    });
+    taskHTML += `</div>`;
+  }
+
+  // Notes
+  let notesHTML = `<div class="card">
+    <div class="form-group">
+      <textarea id="note-input" placeholder="Escreva uma nota rápida..." rows="3"></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="addNote()">💾 Salvar Nota</button>
+  </div>`;
+
+  if (state.notes.length === 0) {
+    notesHTML += `<div class="empty"><div class="empty-icon">📝</div><p>Nenhuma nota ainda</p></div>`;
+  } else {
+    const sorted = [...state.notes].sort((a,b) => b.created - a.created);
+    sorted.forEach(n => {
+      const d = new Date(n.created);
+      const ds = `${d.getDate()}/${d.getMonth()+1} às ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      notesHTML += `<div class="note-card">
+        <div class="note-del" onclick="deleteNote('${n.id}')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/></svg>
+        </div>
+        <div class="note-text">${escHtml(n.text)}</div>
+        <div class="note-date">${ds}</div>
+      </div>`;
+    });
+  }
+
+  return `<div class="screen">
+    <div class="section" style="margin-top:0"><h1>Notas & Tarefas</h1></div>
+
+    <div class="tab-row">
+      <button class="tab-item ${notesTab === 'tasks' ? 'active' : ''}" onclick="setNotesTab('tasks')">✓ Tarefas</button>
+      <button class="tab-item ${notesTab === 'notas' ? 'active' : ''}" onclick="setNotesTab('notas')">📝 Notas</button>
+    </div>
+
+    ${notesTab === 'tasks' ? taskHTML : notesHTML}
+
+    <div style="height:8px"></div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════
+//  ACTIONS
+// ════════════════════════════════════════════
+function toggleHabit(key) {
+  const h = todayHabits();
+  h[key] = !h[key];
+  save();
+  render();
+}
+
+function toggleExercise(i) {
+  const ex = todayExercises();
+  ex[i] = !ex[i];
+  save();
+  render();
+}
+
+function toggleMeal(i) {
+  const idx = state.expandedMeals.indexOf(i);
+  if (idx >= 0) state.expandedMeals.splice(idx, 1);
+  else state.expandedMeals.push(i);
+  save();
+  render();
+}
+
+function setCheckinTab(tab) {
+  checkinSubTab = tab;
+  render();
+}
+
+function setNotesTab(tab) {
+  notesTab = tab;
+  render();
+}
+
+let _workoutVal = null;
+function setWorkout(val) {
+  _workoutVal = val;
+  document.getElementById('ci-workout').value = val;
+  document.getElementById('wb-yes').className = `btn ${val === true ? 'btn-green' : 'btn-ghost'}`;
+  const nob = document.getElementById('wb-no');
+  nob.className = `btn ${val === false ? 'btn-ghost' : 'btn-ghost'}`;
+  if (val === false) { nob.style.background = 'var(--red)'; nob.style.color = 'white'; }
+  else { nob.style.background = ''; nob.style.color = ''; }
+}
+
+function setWater(val) {
+  document.getElementById('ci-water').value = val;
+  document.getElementById('water-label').textContent = val + 'L bebidos';
+  document.querySelectorAll('.water-drop').forEach((el, i) => {
+    const v = [0.5,1,1.5,2,2.5,3,4][i];
+    el.classList.toggle('filled', val >= v);
+  });
+}
+
+function saveCheckin() {
+  const weight = parseFloat(document.getElementById('ci-weight').value) || null;
+  const sleepIn = document.getElementById('ci-sleepin').value.trim();
+  const wakeup  = document.getElementById('ci-wakeup').value.trim();
+  const water   = parseFloat(document.getElementById('ci-water').value) || 0;
+  const workoutRaw = document.getElementById('ci-workout').value;
+  const workoutDone = workoutRaw === 'true' ? true : workoutRaw === 'false' ? false : null;
+  const obs = document.getElementById('ci-obs').value.trim();
+
+  const existing = todayCheckin();
+  const entry = { date: today(), weight, sleepIn, wakeup, water, workoutDone, obs };
+
+  if (existing) {
+    const idx = state.checkins.findIndex(c => c.date === today());
+    state.checkins[idx] = entry;
+  } else {
+    state.checkins.push(entry);
+  }
+  save();
+
+  // Flash confirmation
+  const btn = document.querySelector('.btn-primary');
+  if (btn) { btn.textContent = '✅ Salvo!'; btn.style.background = 'var(--green)'; }
+  setTimeout(() => render(), 800);
+}
+
+function addTask() {
+  const inp = document.getElementById('task-input');
+  const text = inp?.value.trim();
+  if (!text) return;
+  state.tasks.push({ id: uid(), text, done: false, created: Date.now() });
+  save();
+  render();
+}
+
+function toggleTask(id) {
+  const t = state.tasks.find(t => t.id === id);
+  if (t) t.done = !t.done;
+  save();
+  render();
+}
+
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  save();
+  render();
+}
+
+function addNote() {
+  const inp = document.getElementById('note-input');
+  const text = inp?.value.trim();
+  if (!text) return;
+  state.notes.push({ id: uid(), text, created: Date.now() });
+  save();
+  render();
+}
+
+function deleteNote(id) {
+  state.notes = state.notes.filter(n => n.id !== id);
+  save();
+  render();
+}
+
+function uid() {
+  return Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════
+render();
+</script>
+</body>
+</html>
